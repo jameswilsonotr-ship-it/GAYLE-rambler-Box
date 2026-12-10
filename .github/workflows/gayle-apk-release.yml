@@ -20,10 +20,11 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: Accept Android SDK licenses
+      - name: Accept Android SDK licenses and install SDK 36 + NDK
         shell: bash
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-36" "ndk;27.2.12479018" > /dev/null
 
       - name: Build with Gradle
         working-directory: Android/src
@@ -37,7 +38,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: bash
         run: |
-          ART=$(find Android/src -type f \( -name '*.apk' ! -name '*-androidTest.apk' \) | head -n 1)
+          ART=$(find Android/src -path "*/outputs/apk/*" -type f -name '*.apk' ! -name '*-androidTest.apk' | head -n 1)
           if [ -z "$ART" ]; then
             echo "No .apk produced!"
             exit 1
